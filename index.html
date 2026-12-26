@@ -60,13 +60,22 @@ button.go{background:var(--go);box-shadow:0 4px 0 var(--god)}button:disabled{opa
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--navy2);border-radius:16px;padding:9px 10px;margin-top:8px;text-align:left}
 .item b{display:block;font-weight:600}.item span{font-size:13px;color:var(--mute);font-weight:400}.item button{flex:none;width:92px}
 #pause{display:none}
+#msg{bottom:auto;top:calc(158px + env(safe-area-inset-top))}
+#tray{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#tray button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:6px 16px;background:var(--go);box-shadow:0 4px 0 var(--god),0 0 0 3px #fff;font-size:21px;text-align:left}
+#tray svg{width:28px;height:28px;fill:#fff;flex:none}#tray span{flex:1;line-height:1.1}#tray small{display:block;font-size:13px;font-weight:500}#tray b{font-size:16px;background:var(--navy);border-radius:10px;padding:2px 10px}
+#tray button.urgent{background:var(--red);box-shadow:0 4px 0 #a82a22,0 0 0 3px #fff}
+#tray button:disabled{opacity:1;background:#6b7a95;box-shadow:0 4px 0 #4a566e}
+#tray .more{text-align:center;font-size:13px;background:var(--navy);border-radius:999px;align-self:center;padding:2px 12px}
+.label{position:absolute;left:0;top:0;background:var(--navy);border:2px solid #fff;border-radius:10px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}
 </style>
 <div id="view"></div>
 <div id="tags"></div>
+<div id="tray"></div>
 <div id="cashbox" class="pill"><i>$</i><span id="cash">0</span></div>
 <button id="menubtn" aria-label="Pause and menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button>
 <div id="goal"><div class="row"><span id="level">Level 1</span><span id="stars"></span><span id="count">0/6</span></div><div id="prog"><i></i></div><div id="sinfo"><span id="clock">06:00</span><span id="rw"></span></div></div>
-<div id="msg">Tap the green button over a plane.</div>
+<div id="msg">Tap the green button below.</div>
 <div id="foot"><button id="shopbtn">Shop</button><div id="crewbox" class="pill">Crews free <span id="crews">2 + 2</span></div><button id="speed">1x</button></div>
 <div id="menu"><div id="mbox"><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button id="cam">Map</button><button id="snd">Sound off</button><button id="auto">Auto off</button><button id="shop">Shop</button><button id="pause">Pause</button></div></div>
 <div id="modal"><div id="box"></div></div>
@@ -220,7 +229,7 @@ const fresh=()=>({t:360,cash:5000,deps:0,on:0,happy:90,n:100,next:0,sel:null,day
 function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(say.h);say.h=setTimeout(()=>m.style.opacity=0,4500)}
 function save(){try{localStorage.setItem('lia',JSON.stringify(G))}catch(e){}}
 function spawn(){const a=AIR[Math.random()*4|0],m=planeMesh(a[2],a[0]);S.add(m);
- const f={id:++G.n,code:a[1]+G.n,air:a[0],city:CITY[Math.random()*CITY.length|0],state:'holding',ang:Math.random()*6,gate:null,m,path:[],due:G.t+95,res:55+Math.random()*45|0,fuel:0,bags:0,dt:0,bt:0};
+ const f={id:++G.n,code:a[1]+G.n,air:a[0],city:CITY[Math.random()*CITY.length|0],state:'holding',ang:Math.random()*6,gate:null,m,path:[],due:G.t+115,res:55+Math.random()*45|0,fuel:0,bags:0,dt:0,bt:0};
  m.userData.f=f;m.position.set(-140,32,0);flights.push(f);say(f.code+' from '+f.city+' is circling and wants to land.');return f}
 const V=(x,y,z,s)=>({p:new THREE.Vector3(x,y,z),s});
 const curve=(a,c,b,sp,rev)=>Array.from({length:8},(_,i)=>{const t=(i+1)/8,u=1-t,w=V(u*u*a[0]+2*u*t*c[0]+t*t*b[0],0,u*u*a[1]+2*u*t*c[1]+t*t*b[1],sp);w.rev=rev;return w});
@@ -253,7 +262,7 @@ function move(f,dt){const w=f.path[0];if(!w)return true;if(blocked(f)&&(f.wait=(
  if(len<=step){p.copy(w.p);f.path.shift()}else p.add(d.multiplyScalar(step/len));return!f.path.length}
 function update(dt){G.t+=dt;G.next-=dt;
  const more=(G.own.g4||0)+(G.own.g5||0);
- if(G.next<=0&&flights.length<6+more){spawn();G.next=(16+Math.random()*16)*(1-.17*more)}
+ if(G.next<=0&&flights.length<6+more){spawn();G.next=(16+Math.random()*16)*(1-.17*more)*Math.max(1,1.6-.15*(G.day-1))}
  if(G.t>=G.end){report();return}
  if(G.t>=G.nextEv){G.nextEv=G.t+70+Math.random()*50;event();return}
  let q=0;
@@ -377,30 +386,29 @@ function ui(){const h=G.t/60%24|0,m=G.t%60|0,pad=n=>String(n).padStart(2,'0');
  $('rw').textContent=closed()?'Storm: runway closed':G.streak>1?'On time streak '+G.streak:Math.max(0,Math.ceil(G.end-G.t))+' min left';
  document.querySelector('#prog i').style.width=Math.min(100,100*d/goalN())+'%'}
 const tagMap=new Map(),proj=new THREE.Vector3();
-function tagList(){const out=[];
- if(picking&&!flights.some(f=>f.id===picking&&f.gate===null&&['landing','waiting'].includes(f.state)))picking=null;
- if(picking){for(const i of freeGates())out.push({key:'g'+i,pos:[GX[i],2,-12],btns:[{a:'gate',i,f:picking,l:'Gate '+(i+1),icon:'gate'}]});return out}
- for(const f of flights){let b=[];const a=actions(f);
-  if(a.some(x=>x.id==='gate'))b=[{a:'park',f:f.id,l:'Park',icon:'park'}];
-  else b=a.map(x=>({a:x.id,f:f.id,off:x.off,icon:x.id,l:{land:x.off?'Wait':'Land',fuel:x.off?'No crew':'Fuel',bags:x.off?'No crew':'Bags',depart:x.off?'Wait':'Take off'}[x.id]}));
-  const left=Math.round(f.due-G.t),urgent=f.state==='holding'&&(f.medical||f.res<25);
-  if(b.length){b[0].badge=urgent?(f.medical?'SOS':Math.ceil(f.res)+'m'):left<0?'Late':left+'m';out.push({key:'f'+f.id,pos:f.m.position,btns:b,urgent:urgent||left<12})}
-  else if(G.sel===f.id)out.push({key:'f'+f.id,pos:f.m.position,btns:[],info:f.air+': '+status(f)})}
- return out}
-function tags(){const list=tagList(),seen=new Set(),W=innerWidth,H=innerHeight,placed=[];
- for(const t of list){seen.add(t.key);let el=tagMap.get(t.key);if(!el){el=document.createElement('div');el.className='tag';$('tags').appendChild(el);tagMap.set(t.key,el)}
-  const sig=JSON.stringify([t.btns.map(b=>[b.a,b.l,b.off]),t.info]);
-  if(el.sig!==sig){el.sig=sig;el.innerHTML=t.info?'<span class="info">'+t.info+'</span>':t.btns.map((b,k)=>`<button data-a="${b.a}" data-f="${b.f}" data-i="${b.i??''}" ${b.off?'disabled':''}>${svg(ICON[b.icon])}<span>${b.l}</span>${k?'':'<b></b>'}</button>`).join('')}
-  const bd=el.querySelector('b');if(bd){const v=t.btns[0].badge||'';if(bd.textContent!==v)bd.textContent=v;bd.style.display=v?'':'none'}
-  el.classList.toggle('urgent',!!t.urgent);
-  proj.copy(t.pos.isVector3?t.pos:new THREE.Vector3(...t.pos));proj.y+=5;proj.project(C);
-  let x=(proj.x+1)/2*W,y=(1-proj.y)/2*H;if(proj.z>1){x=W-x;y=H-90}
-  const w=el.offsetWidth,h=el.offsetHeight;x=Math.max(10,Math.min(W-w-10,x-w/2));y=Math.max(160,Math.min(H-150-h,y-h));
-  for(let n=0;n<6;n++){const o=placed.find(p=>x<p.x+p.w+6&&x+w+6>p.x&&y<p.y+p.h+10&&y+h+10>p.y);if(!o)break;y=o.y+o.h+12>H-150-h?o.y-h-12:o.y+o.h+12}
-  placed.push({x,y,w,h});el.style.transform=`translate(${x|0}px,${y|0}px)`}
+// one job per plane, listed in arrival order so buttons do not jump around
+function job(f){const s=f.state;
+ if(s==='holding')return{a:'land',icon:'land',l:'Land '+f.code,sub:landBusy()?'Wait for the runway':f.medical?'Medical emergency on board':'Circling, waiting for you',off:landBusy(),t:f.medical?'Urgent':'Fuel '+Math.ceil(f.res)+'m',urgent:f.medical||f.res<25};
+ const left=Math.round(f.due-G.t),t=left<0?'Late':left+'m';
+ if(s==='gate'&&(!f.fuel||!f.bags)){const off=(!f.fuel&&!free('fuel'))||(!f.bags&&!free('bags'));return{a:'service',icon:'fuel',l:'Service '+f.code,sub:off?'Wait for a free crew':'Fuel and bags at gate '+(f.gate+1),off,t,urgent:left<15}}
+ if(s==='ready')return{a:'depart',icon:'depart',l:'Take off '+f.code,sub:runwayBusy()?'Wait for the runway':'Passengers are on board',off:runwayBusy(),t,urgent:left<15};
+ return null}
+function tags(){
+ for(const f of flights)if(f.gate===null&&['landing','waiting'].includes(f.state)){const g=freeGates();if(g.length)act.gate(f,g[0])}
+ const jobs=flights.map(f=>[f,job(f)]).filter(x=>x[1]),ready=jobs.filter(x=>!x[1].off),shown=[...ready,...jobs.filter(x=>x[1].off)].slice(0,3).sort((a,b)=>a[0].id-b[0].id);
+ const tray=$('tray'),sig=shown.map(([f,j])=>[f.id,j.a,j.off,j.urgent,j.sub]).join('|')+'/'+jobs.length;
+ if(tray.sig!==sig&&!tray.held){tray.sig=sig;tray.innerHTML=(jobs.length>3?'<div class="more">'+(jobs.length-3)+' more waiting</div>':'')+shown.map(([f,j])=>`<button data-a="${j.a}" data-f="${f.id}" class="${j.urgent&&!j.off?'urgent':''}" ${j.off?'disabled':''}>${svg(ICON[j.icon])}<span>${j.l}<small>${j.sub}</small></span><b></b></button>`).join('')}
+ for(const[f,j]of shown){const b=tray.querySelector('[data-f="'+f.id+'"] b');if(b&&b.textContent!==j.t)b.textContent=j.t}
+ const seen=new Set();
+ for(const f of flights){seen.add(f.id);let el=tagMap.get(f.id);if(!el){el=document.createElement('div');el.className='label';el.textContent=f.code;$('tags').appendChild(el);tagMap.set(f.id,el)}
+  proj.copy(f.m.position);proj.y+=6;proj.project(C);const x=(proj.x+1)/2*innerWidth,y=(1-proj.y)/2*innerHeight;
+  el.style.display=proj.z<1&&x>0&&x<innerWidth-50&&y>150&&y<innerHeight-90?'':'none';el.style.transform=`translate(${x-26|0}px,${y-20|0}px)`}
  for(const[k,el]of tagMap)if(!seen.has(k)){el.remove();tagMap.delete(k)}}
-$('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||modal)return;const f=flights.find(f=>f.id===+b.dataset.f);if(!f)return;const a=b.dataset.a;
- if(a==='park'){picking=f.id;say('Now tap a gate for '+f.code+'.')}else{act[a](f,+b.dataset.i);if(a==='gate')picking=null;if(soundOn&&au)tone(988,0,.15,.1)}tags();ui()});
+$('tray').addEventListener('pointerdown',()=>$('tray').held=true);
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>$('tray').held=false,60));
+$('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||modal)return;$('tray').held=false;const f=flights.find(f=>f.id===+b.dataset.f);if(!f)return;const a=b.dataset.a;
+ if(a==='service'){if(!f.fuel&&free('fuel'))act.fuel(f);if(!f.bags&&free('bags'))act.bags(f)}else act[a](f);
+ G.sel=f.id;if(soundOn&&au)tone(988,0,.15,.1);tags();ui()});
 function pop(pos,big,small){proj.copy(pos);proj.y+=6;proj.project(C);const d=document.createElement('div');d.className='pop';d.innerHTML=big+(small?'<small>'+small+'</small>':'');
  d.style.left=Math.max(50,Math.min(innerWidth-130,(proj.x+1)/2*innerWidth-40))+'px';d.style.top=Math.max(180,Math.min(innerHeight-200,(1-proj.y)/2*innerHeight))+'px';$('tags').appendChild(d);setTimeout(()=>d.remove(),1700)}
 {const dep=act.depart;act.depart=f=>{const was=f.state,cash=G.cash,on=G.sh.on;dep(f);if(was!=='ready'||f.state!=='lineup')return;
@@ -409,7 +417,7 @@ function pop(pos,big,small){proj.copy(pos);proj.y+=6;proj.project(C);const d=doc
 function closeMenu(){$('menu').style.display='none';modal=false}
 $('menubtn').onclick=()=>{if(modal)return;modal=true;$('menu').style.display='flex'};$('resume').onclick=closeMenu;
 $('shopbtn').onclick=()=>{if(!modal)shop()};
-function startScreen(){ask('Little Island Airport',['Level '+G.day+': send off '+goalN()+' flights','Tap the buttons over the planes. Leave on time to build a streak.'],[['Play',()=>{if(!soundOn)$('snd').onclick({target:$('snd')})},'go']])}
+function startScreen(){ask('Little Island Airport',['Level '+G.day+': send off '+goalN()+' flights','Tap the big buttons at the bottom. Land, service, take off.'],[['Play',()=>{if(!soundOn)$('snd').onclick({target:$('snd')})},'go']])}
 let paused=false,speed=1,isAuto=false;
 $('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';e.target.classList.toggle('on',paused)};
 $('speed').onclick=e=>{speed=speed===1?2:speed===2?4:1;e.target.textContent=speed+'x'};
