@@ -4,6 +4,9 @@
 const DIR='a320/game/',V='?v=1';
 const PAINT={'Island Air':'IA','Monsoon Jet':'MJ','Coral Wings':'CW','Lotus Express':'LX','Emerald Gulf':'EG','Hopper Air':'HP','Royal Lagoon':'RL','Island Cargo':'IC'};
 let kit=null;const waiting=[];
+// small on screen note, so it is clear whether the new planes arrived
+const note=document.createElement('div');note.style.cssText='position:fixed;z-index:99;left:50%;top:calc(4px + env(safe-area-inset-top));transform:translateX(-50%);background:#14284b;color:#fff;font:600 13px system-ui,sans-serif;padding:5px 12px;border-radius:12px;white-space:nowrap;pointer-events:none';
+note.textContent='New planes: loading';document.body.appendChild(note);
 const simple=planeMesh;
 planeMesh=(col,name)=>{const g=simple(col,name);if(PAINT[name]){kit?dress(g,PAINT[name]):waiting.push([g,PAINT[name]])}return g};
 const K=.4525/1.15,X=-1.85/1.15;   // span matches the old plane, front door stays at the air bridge
@@ -27,6 +30,6 @@ const geo=Object.entries(head).map(([n,h])=>{const q=new THREE.BufferGeometry();
 const paint={};await Promise.all(Object.values(PAINT).map(async c=>paint[c]=std({map:await tex(c),roughness:.34,metalness:.18,envMapIntensity:1.1})));
 const mat={metal:std({color:lin(0x9aa2ab),metalness:.7,roughness:.4})};
 for(const n of['static','gear','engine'])mat[n]=std({map:await tex(n),roughness:.55,metalness:.35,envMapIntensity:.9});
-kit={geo,paint,mat};for(const[g,c]of waiting.splice(0))dress(g,c);window.fleetReady=true;
-})().catch(e=>console.error('A320 not loaded, keeping simple planes',e));
+kit={geo,paint,mat};for(const[g,c]of waiting.splice(0))dress(g,c);window.fleetReady=true;note.textContent='New planes: on';setTimeout(()=>note.remove(),8000);
+})().catch(e=>{console.error('A320 not loaded, keeping simple planes',e);note.style.whiteSpace='normal';note.textContent='New planes failed: '+(e&&(e.message||e.type)||e)});
 })();
