@@ -56,6 +56,6 @@ for(let x=-60;x<=60;x+=24){const base=new THREE.Vector3(x,0,-22.9);for(const dx 
 const name=tex(1024,96,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#14284b';g.font='bold 62px sans-serif';g.textAlign='center';g.fillText('LITTLE ISLAND INTERNATIONAL',w/2,70)});
 add(new THREE.PlaneGeometry(26,2.44),std({map:name,transparent:true,alphaTest:.3,roughness:.5,side:THREE.DoubleSide}),0,roofY(0)+2,-25.5,false);
 for(let x=-11;x<=11;x+=5.5)B(.1,1.2,.1,steel,x,roofY(x)+.9,-25.52,false);
-T.userData.night=n=>{lit.emissiveIntensity=n?.95:.3;soffit.emissiveIntensity=n?.5:.18};
-T.userData.signs=on=>bridges.forEach((b,i)=>{b.sign.position.y=on?roofY(b.sign.position.x)-1.05:7.7;b.sign.position.z=on?-22:-23.4});
+T.userData.night=n=>{glassM.emissive.setHex(n?0x8a5a22:0);glassM.opacity=n?.5:.36;lit.emissiveIntensity=n?1:.22;soffit.emissiveIntensity=n?.5:.18};
+T.userData.signs=on=>bridges.forEach((b,i)=>{const x=b.sign.position.x,under=on&&Math.abs(x)<69;b.sign.position.y=under?roofY(x)-1.05:7.7;b.sign.position.z=under?-22:-23.4});
 return T}

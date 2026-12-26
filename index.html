@@ -182,7 +182,7 @@ const glass=new THREE.MeshStandardMaterial({map:winTex,roughness:.1,metalness:.4
  for(const x of[-10,0,10])b(6,.25,2.2,glass,x,10.3,-29.2);
  for(const x of[-52,-36,36,52]){b(12,.2,2.4,glass,x,6.7,-27);for(const k of[-3,0,3])b(1.8,.9,1.6,0xb9c1c8,x+k,7.05,-30.4)}
  for(let x=-64;x<=64;x+=16){b(3.4,.25,1,0x2f7fb8,x+2,2.5,-23.6)}
- bake(t)}
+ window.oldTerminal=bake(t)}
 const bridgeTex=tex(256,64,g=>{g.fillStyle='#eef2f4';g.fillRect(0,0,256,64);g.fillStyle='#2f7fb8';g.fillRect(0,16,256,26);g.fillStyle='#eef2f4';for(let x=0;x<256;x+=28)g.fillRect(x,16,4,26);g.fillStyle='#f2a93b';g.fillRect(0,52,256,4)}),cockMatB=new THREE.MeshStandardMaterial({color:lin(0x14324a),roughness:.1,metalness:.6});
 const bridges=GX.map((x,i)=>{box(.35,.05,9,0xf2c530,x,.03,-9);box(3,.05,.35,0xf2c530,x,.03,-13.5);
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:tex(64,64,g=>{g.fillStyle='#f2c530';g.fillRect(0,0,64,64);g.fillStyle='#111';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText(i+1,32,49)})}));sign.position.set(x,7.7,-23.4);sign.scale.setScalar(.75);S.add(sign);
@@ -757,5 +757,7 @@ window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 <script src="fleet.js?v=3"></script>
+<script src="terminal.js?v=2"></script>
+<script src="terminal-on.js?v=1"></script>
 </body>
 </html>
