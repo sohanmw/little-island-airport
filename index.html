@@ -155,7 +155,8 @@ flat(150,25,tm(tex(2048,342,(g,w,h)=>{const u=w/150,X=x=>(x+75)*u,Z=z=>(z+23)*u;
  [-36,-12,12,36,-60,60].forEach((x,i)=>{g.strokeStyle='#f2c530';g.lineWidth=4;g.beginPath();g.moveTo(X(x),h);g.lineTo(X(x),Z(-9));g.stroke();g.beginPath();g.moveTo(X(x),h);g.quadraticCurveTo(X(x),Z(-1),X(x+5),h);g.stroke();
   g.strokeStyle='#e9eef0';g.lineWidth=2;g.strokeRect(X(x-9.2),Z(-18.4),18.4*u,18*u);
   g.fillStyle='#f2c530';g.fillRect(X(x+2),Z(-2.4),5*u,2*u);g.fillStyle='#14171a';g.font='bold 22px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('A0'+(i+1),X(x+4.5),Z(-1.4))})})),0,-.03,-10.5);
-const GX=[-36,-12,12,36,-60,60];
+const GX=[-36,-12,12,36,-60,60,84,-84],WIDE=[0,3,4,5,6];
+const has=i=>i<3||!!(G&&G.own['g'+i]);
 const winTex=tex(512,64,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#8fd0f0');q.addColorStop(.5,'#3f95cf');q.addColorStop(1,'#1f5f96');g.fillStyle=q;g.fillRect(0,0,w,h);
  for(let x=0;x<w;x+=16){if(Math.random()<.3){g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,0,16,h)}g.fillStyle='#dfe8ee';g.fillRect(x,0,2,h)}g.fillStyle='#dfe8ee';g.fillRect(0,h/2,w,2);g.fillRect(0,0,w,3);g.fillRect(0,h-4,w,4)},4,1);
 const glass=new THREE.MeshStandardMaterial({map:winTex,roughness:.1,metalness:.45,emissive:0x000000,emissiveMap:winTex});
@@ -173,7 +174,7 @@ const bridges=GX.map((x,i)=>{box(.35,.05,9,0xf2c530,x,.03,-9);box(3,.05,.35,0xf2
  const a=new THREE.Vector3(x-6,3,-23),b=new THREE.Vector3(x-1.6,3,-15),d=b.clone().sub(a),len=d.length();
  const g=new THREE.Group();g.position.copy(a);g.rotation.y=Math.atan2(d.x,d.z);S.add(g);
  const side=new THREE.MeshStandardMaterial({map:bridgeTex,roughness:.35,metalness:.2}),cap=M(0xeef2f4,.5),tube=solid(new THREE.Mesh(new THREE.BoxGeometry(1.6,1.7,1),[side,side,cap,M(0x6b747c),cap,cap]));g.add(tube);const head=solid(box(2.1,2.1,1.2,M(0xd5dce1,.45),0,0,0,g));box(1.7,.7,.06,cockMatB,0,.3,.62,head),leg=solid(box(.45,2.6,.45,0x444c52,0,-1.6,0,g));
- const base=cyl(1.6,1.6,2.2,M(0xeef2f4,.5),a.x,3,a.z,S,20);cyl(1.66,1.66,.8,glass,0,.15,0,base,20);cyl(1.2,1.6,.4,M(0x5b6770),0,1.3,0,base,20);cyl(.7,.9,2,M(0x8a949b),0,-2,0,base,10);return{g,base,tube,head,leg,len,k:.25}});
+ const base=cyl(1.6,1.6,2.2,M(0xeef2f4,.5),a.x,3,a.z,S,20);cyl(1.66,1.66,.8,glass,0,.15,0,base,20);cyl(1.2,1.6,.4,M(0x5b6770),0,1.3,0,base,20);cyl(.7,.9,2,M(0x8a949b),0,-2,0,base,10);return{g,base,sign,tube,head,leg,len,k:.25}});
 function setBridges(dt){bridges.forEach((b,i)=>{const on=flights.some(f=>f.gate===i&&['gate','boarding'].includes(f.state));b.k+=Math.max(-dt*.2,Math.min(dt*.2,(on?1:.35)-b.k));
  const l=b.len*b.k;b.tube.scale.z=l;b.tube.position.z=l/2;b.head.position.z=l;b.leg.position.z=Math.max(1,l-1.5)})}
 // tower with radar, fuel farm and landscaping
@@ -190,7 +191,8 @@ function setBridges(dt){bridges.forEach((b,i)=>{const on=flights.some(f=>f.gate=
 const beacon=new THREE.Mesh(new THREE.SphereGeometry(.5,8,8),new THREE.MeshBasicMaterial({color:0xff3322}));beacon.position.set(84,28,-30);S.add(beacon);
 const radar=new THREE.Group();radar.position.set(96,5,-30);S.add(radar);cyl(.35,.5,5,0x8a949b,96,2.5,-30);solid(box(5,1.6,.3,0xdd5533,0,.8,0,radar));
 // hangars
-for(const x of[-84,-99]){solid(box(13,4,11,0x8a99a6,x,2,-22));const r=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,11,18,1,false,-Math.PI/2,Math.PI),mat(0xaab8c2));r.rotation.set(Math.PI/2,Math.PI,0);r.scale.z=.55;r.position.set(x,4,-22);solid(r);S.add(r);box(9,3.4,.2,0x3c4650,x,1.7,-16.4)}
+flat(17,22,mat(0x777d82),-99,-.035,-6);
+for(const x of[-99]){solid(box(13,4,11,0x8a99a6,x,2,-22));const r=new THREE.Mesh(new THREE.CylinderGeometry(6.5,6.5,11,18,1,false,-Math.PI/2,Math.PI),mat(0xaab8c2));r.rotation.set(Math.PI/2,Math.PI,0);r.scale.z=.55;r.position.set(x,4,-22);solid(r);S.add(r);box(9,3.4,.2,0x3c4650,x,1.7,-16.4)}
 // road, car park, fuel farm, windsock, fence
 flat(190,4,asphalt(30,1),0,-.02,-45);for(let x=-90;x<90;x+=7)box(3,.04,.25,0xf5f5f5,x,.02,-45);
 flat(60,9,asphalt(8,1),0,-.01,-37);
@@ -280,12 +282,12 @@ function truck(type,x){const g=new THREE.Group();
  else{model('tractor',3,g);g.userData.carts=[0,1].map(()=>{const c=new THREE.Group();solid(box(1.5,.35,1.4,0x8a949b,0,.7,0,c));box(.6,.5,.6,0x6b4a2f,-.3,1.1,.2,c);box(.6,.6,.5,0xa03c3c,.35,1.15,-.25,c);box(.5,.1,.12,0x333a40,1,.7,0,c);for(const wx of[-.5,.5])for(const z of[-.7,.7]){const w=cyl(.28,.28,.22,0x17191b,wx,.28,z,c);w.rotation.x=Math.PI/2}S.add(c);return c})}
  g.position.set(x,0,-13);S.add(g);return g}
 const nightGlows=[];
-const trucks={fuel:[0,1,2,3].map(i=>truck('fuel',-70-i*7)),bags:[0,1,2,3].map(i=>truck('bags',-68-i*10))};
-Object.values(trucks).forEach(a=>a.forEach((t,i)=>{t.home=new THREE.Vector3(t.position.x,0,a===trucks.fuel?-13:-6);t.position.copy(t.home);t.job=null}));
+const trucks={fuel:[0,1,2,3].map(i=>truck('fuel',-96-(i%2)*7)),bags:[0,1,2,3].map(i=>truck('bags',-96-(i%2)*7))};
+Object.values(trucks).forEach(a=>a.forEach((t,i)=>{t.home=new THREE.Vector3(t.position.x,0,a===trucks.fuel?-13+(i>>1)*3.4:-6+(i>>1)*4);t.position.copy(t.home);t.job=null}));
 // state
 let G,flights=[];
 const SHIFT=360,newShift=cash=>({dep:0,on:0,div:0,cash});
-const fresh=()=>({t:360,cash:5000,deps:0,on:0,happy:90,n:100,next:0,sel:null,day:1,end:360+SHIFT,sh:newShift(5000),own:{},queue:0,qcool:0,rush:0,block:0,expert:false,closed:0,nextEv:420,broke:null});
+const fresh=()=>({t:360,cash:5000,deps:0,on:0,happy:90,n:100,next:0,sel:null,day:1,end:360+SHIFT,sh:newShift(5000),own:{},v2:1,queue:0,qcool:0,rush:0,block:0,expert:false,closed:0,nextEv:420,broke:null});
 function say(t){chat(/crew|truck|gate|fuel|bag|queue|lane|passenger/i.test(t)?'Jack':'James',t)}
 function chat(who,t){const m=$('msg');m.innerHTML='<i style="background:'+(who==='James'?'#2ea8ff':'#f08a24')+'">'+who[0]+'</i><span><b>'+who+(who==='James'?', tower':', ground chief')+'</b></span>';m.lastChild.append(t);m.style.opacity=1;clearTimeout(chat.h);chat.h=setTimeout(()=>m.style.opacity=0,4500)}
 function save(){try{localStorage.setItem('lia',JSON.stringify(G))}catch(e){}}
@@ -302,22 +304,23 @@ const closed=()=>storming()||G.t<G.block;
 const runwayBusy=()=>closed()||flights.some(f=>(G.own.r2?['lineup','takeoff']:['landing','lineup','takeoff']).includes(f.state));
 const landBusy=()=>G.own.r2?closed()||flights.some(f=>f.state==='landing'):runwayBusy();
 const depZ=()=>G.own.r2?36:20;
-const freeGates=()=>[0,1,2,3,4,5].filter(i=>(i<4||G.own['g'+i])&&!flights.some(f=>f.gate===i&&f.state!=='lineup'&&f.state!=='takeoff'));
+const freeGates=()=>[0,1,2,3,4,5,6,7].filter(i=>has(i)&&!flights.some(f=>f.gate===i&&f.state!=='lineup'&&f.state!=='takeoff'));
+const fit=f=>freeGates().filter(i=>(i===7)===!!f.cargo);
 const ok=(k,t)=>trucks[k].indexOf(t)<2+(G.own[k]||0)&&!t.job&&!(G.broke&&G.broke.k===k&&trucks[k][0]===t&&G.t<G.broke.until);
 const free=k=>trucks[k].filter(t=>ok(k,t)).length;
 const act={
  land(f){if(landBusy())return say(closed()?'Runway closed for the storm.':'Runway busy. Wait a moment.');f.state='landing';
   if(f.medical){f.medical=false;const fast=G.t<=f.medBy;G.cash+=fast?1000:-1000;G.happy=clamp(G.happy+(fast?5:-10));f.landMsg=fast?'Medical team reached the passenger in time. +$1000':'Medical help was too slow. -$1000'}f.path=[V(-170*WD,30,20,58),V(-82*WD,3.2,20,46),V(-62*WD,0,20,38),V(20*WD,0,20,34),V(70*WD,0,20,26),...curve([70*WD,20],[76*WD,20],[76*WD,14],15),V(76*WD,0,12,15),...curve([76*WD,12],[76*WD,6],[70*WD,6],15)];say(f.landMsg||f.code+' cleared to land.')},
- gate(f,i){if(!freeGates().includes(i))return;f.gate=i;say(f.code+' to gate '+(i+1)+'.');if(f.state==='waiting')toGate(f)},
+ gate(f,i){if(!fit(f).includes(i))return;f.gate=i;say(f.code+' to gate '+(i+1)+'.');if(f.state==='waiting')toGate(f)},
  fuel(f){service(f,'fuel')},bags(f){service(f,'bags')},
- depart(f){if(runwayBusy())return say(closed()?'Runway closed for the storm.':'Runway busy. Hold at the gate.');f.state='lineup';const x=GX[f.gate];f.path=[...curve([x,-10],[x,6],[x+9*WD,6],8,true),V(-66*WD,0,6,32),...curve([-66*WD,6],[-72*WD,6],[-72*WD,12],15),V(-72*WD,0,depZ()-6,18),...curve([-72*WD,depZ()-6],[-72*WD,depZ()],[-66*WD,depZ()],13)];
+ depart(f){if(runwayBusy())return say(closed()?'Runway closed for the storm.':'Runway busy. Hold at the gate.');f.state='lineup';const x=GX[f.gate],far=x*WD<-64;f.path=[...(far?[...curve([x,-10],[x,6],[x-5*WD,6],8,true),...curve([-77*WD,6],[-72*WD,6],[-72*WD,12],15)]:[...curve([x,-10],[x,6],[Math.max(-90,Math.min(93,x+9*WD)),6],8,true),V(-66*WD,0,6,32),...curve([-66*WD,6],[-72*WD,6],[-72*WD,12],15)]),V(-72*WD,0,depZ()-6,18),...curve([-72*WD,depZ()-6],[-72*WD,depZ()],[-66*WD,depZ()],13)];
   const late=G.t>f.due;if(late)G.queue=Math.min(120,G.queue+12);G.deps++;G.sh.dep++;if(!late){G.on++;G.sh.on++}const fee=(late?700:1200)*(f.vip&&!late?3:1);G.cash+=fee;G.happy=clamp(G.happy+(late?(f.vip?-15:-6):2));say(f.code+(late?' left late. +$':' left on time. +$')+fee);save()}};
-function toGate(f){f.state='taxiing';const x=GX[f.gate];f.path=[V(x+9*WD,0,6,20),...curve([x+9*WD,6],[x,6],[x,-2],12),V(x,0,-10,8)]}
+function toGate(f){f.state='taxiing';const x=GX[f.gate],e=Math.max(-90,Math.min(93,x+9*WD));f.path=[V(e,0,6,20),...curve([e,6],[x,6],[x,-2],12),V(x,0,-10,8)]}
 function service(f,k){const t=trucks[k].find(t=>ok(k,t));if(!t||f[k])return say('No '+(k==='fuel'?'fuel':'baggage')+' crew free.');if(G.cash<100)return say('Not enough cash.');G.cash-=100;f[k]=1;t.job={f,left:(f.jumbo?20:14)-3*(G.own[k+'S']||0)}}
 const urgency=f=>f.state==='holding'?(f.medical?-100:f.res):f.state==='ready'?f.due-G.t+25:999;
 function auto(){for(const f of [...flights].sort((a,b)=>urgency(a)-urgency(b))){
  if(f.state==='holding'&&!landBusy())act.land(f);
- if((f.state==='waiting'||f.state==='landing')&&f.gate===null&&freeGates().length)act.gate(f,freeGates()[Math.random()*freeGates().length|0]);
+ if((f.state==='waiting'||f.state==='landing')&&f.gate===null&&fit(f).length)act.gate(f,fit(f)[Math.random()*fit(f).length|0]);
  if(f.state==='gate'){for(const k of['fuel','bags'])if(!f[k]&&free(k)&&G.cash>=100)service(f,k)}
  if(f.state==='ready'&&!runwayBusy())act.depart(f)}}
 function blocked(f){if(G.own.r2&&f.state==='lineup'&&f.m.position.x*WD<-68&&f.m.position.z>8&&f.m.position.z<13&&flights.some(o=>o.state==='landing'&&o.m.position.x*WD<-40))return true;if(!['taxiing','lineup'].includes(f.state)||f.m.position.y>.5)return false;const w=f.path[0];if(!w)return false;const d=w.p.clone().sub(f.m.position).normalize();
@@ -328,8 +331,8 @@ function move(f,dt){const w=f.path[0];if(!w)return true;if(blocked(f)&&(f.wait=(
  if(len>.01){let a=Math.atan2(-d.z,d.x)+(w.rev?Math.PI:0),da=Math.atan2(Math.sin(a-f.m.rotation.y),Math.cos(a-f.m.rotation.y)),turn=da*Math.min(1,dt*5);f.m.rotation.y+=turn;f.yaw=dt?turn/dt:0}
  if(len<=step){p.copy(w.p);f.path.shift()}else p.add(d.multiplyScalar(step/len));return!f.path.length}
 function update(dt){G.t+=dt;G.next-=dt;
- const more=(G.own.g4||0)+(G.own.g5||0);
- if(G.next<=0&&flights.length<6+more){spawn();G.next=(16+Math.random()*16)*(1-.17*more)*Math.max(1,1.6-.15*(G.day-1))*twist().spawn*peak()[0]}
+ const stands=[3,4,5,6,7].filter(has).length+3;
+ if(G.next<=0&&flights.length<stands+2){spawn(true);G.next=(16+Math.random()*16)*(1-.11*(stands-4))*Math.max(1,1.6-.15*(G.day-1))*twist().spawn*peak()[0]}
  tickExtras(dt);
  if(G.t>=G.end){report();return}
  if(G.t>=G.nextEv){G.nextEv=G.t+(70+Math.random()*50)*twist().ev;event();return}
@@ -338,7 +341,7 @@ function update(dt){G.t+=dt;G.next-=dt;
   if(f.state==='holding'){f.res-=dt;if(f.res<=0){S.remove(f.m);flights.splice(flights.indexOf(f),1);G.sh.div++;G.cash-=800;G.happy=clamp(G.happy-8);say(f.code+' ran low on fuel and diverted. -$800');continue}f.ang+=dt*.25;f.m.position.set(-140*WD+Math.cos(f.ang)*28,32,Math.sin(f.ang)*28);f.m.rotation.y=-f.ang-Math.PI/2}
   else if(f.state==='landing'){const done=move(f,dt);if(done){if(f.gate!==null)toGate(f);else{f.state='waiting';say(f.code+' has landed and needs a gate.')}}}
   else if(f.state==='waiting'){f.m.position.lerp(tmp.set((70+q*14)*WD,0,6),Math.min(1,dt*.5));f.m.rotation.y=WD>0?Math.PI:0;q++}
-  else if(f.state==='taxiing'){if(move(f,dt)){f.state='gate';f.m.rotation.y=-Math.PI/2+Math.PI;f.m.rotation.y=Math.PI/2;f.dt=f.jumbo?14:8;G.queue=Math.min(120,G.queue+(f.jumbo?34:20));say(f.code+' is at gate '+(f.gate+1)+'. Send fuel and bag crews.')}}
+  else if(f.state==='taxiing'){if(move(f,dt)){f.state='gate';f.m.rotation.y=-Math.PI/2+Math.PI;f.m.rotation.y=Math.PI/2;f.dt=f.jumbo?14:8;G.queue=Math.min(120,G.queue+(f.cargo?0:f.jumbo?34:20));say(f.code+' is at gate '+(f.gate+1)+'. Send fuel and bag crews.')}}
   else if(f.state==='gate'){if(f.dt>0)f.dt-=dt;else if(f.fuel===2&&f.bags===2){f.state='boarding';f.bt=(f.jumbo?18:12)*(1+G.queue/120)}}
   else if(f.state==='boarding'){f.bt-=dt;if(f.bt<=0){f.state='ready';say(f.code+' is ready. Clear it for takeoff.')}}
   else if(f.state==='lineup'){if(move(f,dt)){f.state='takeoff';f.back=false;f.m.rotation.y=WD>0?0:Math.PI;const z=depZ();f.path=[V(-30*WD,0,z,28),V(20*WD,0,z,46),V(45*WD,3,z,52),V(230*WD,58,z,62)]}}
@@ -448,13 +451,13 @@ $('snd').onclick=e=>{soundOn=!soundOn;if(soundOn){if(!au)initAudio();au.x.resume
 // shop
 const lvl=(k,max)=>[()=>(G.own[k]||0)>=max,()=>G.own[k]=(G.own[k]||0)+1];
 const one=k=>[()=>!!G.own[k],()=>G.own[k]=1];
-const SHOP=[['Airfield'],['g4','Gate 5','One more plane on the ground',8000,...one('g4')],['g5','Gate 6','Room for a sixth plane',12000,...one('g5')],['r2','Second runway','Land and take off together',30000,...one('r2')],
+const SHOP=[['Airfield'],['g3','Stand 4','One more plane on the ground',4000,...one('g3')],['g4','Stand 5','Room for a fifth plane',8000,...one('g4'),()=>!!G.own.g3],['g5','Stand 6','Fills the main apron',12000,...one('g5'),()=>!!G.own.g4],['g6','East pier','New pier with stand 7. Needs stand 6',20000,...one('g6'),()=>!!G.own.g5],['g7','Cargo apron','Freighters pay $1,500 extra. Needs stand 4',15000,...one('g7'),()=>!!G.own.g3],['r2','Second runway','Land and take off together',30000,...one('r2')],
  ['Crews'],['fuel','Extra fuel crew','Up to two more',4000,...lvl('fuel',2)],['bags','Extra baggage crew','Up to two more',4000,...lvl('bags',2)],['fuelS','Faster fuel trucks','Three upgrade levels',5000,...lvl('fuelS',3)],['bagsS','Faster baggage team','Three upgrade levels',5000,...lvl('bagsS',3)],
  ['Terminal'],['lane','Security lane','Queues clear faster, up to three',6000,...lvl('lane',3)],['cafe','Island café','$200 per departure',7000,...one('cafe')],['duty','Duty free shop','$450 per departure',14000,...one('duty')],
  ['Airlines'],['a1','Emerald Gulf','Jumbos only. Big fees, fined if late',10000,...one('a1')],['a2','Hopper Air','Small and frequent. Due out sooner',6000,...one('a2')],['a3','Royal Lagoon','Luxury flights. Needs the hotel',15000,...one('a3'),()=>!!G.own.hotel],
  ['Resort'],['hotel','Airport hotel','$2,500 after every level',25000,...one('hotel')],['resort','Beach resort','$4,500 after every level',40000,...one('resort')]];
 const BASE=AIR.length,SIGN={a1:['Emerald Gulf','EG',0x0b7a4b,{jumbo:1,pay:1.6,fine:1500}],a2:['Hopper Air','HP',0xf2a900,{due:80,pay:1.1,fast:1}],a3:['Royal Lagoon','RL',0x1746a2,{pay:2}]};
-function applyOwn(){bridges.forEach((b,i)=>{const on=i<4||!!G.own['g'+i];b.g.visible=b.base.visible=on});for(const k in trucks)trucks[k].forEach((t,i)=>t.visible=i<2+(G.own[k]||0));rwy2.visible=!!G.own.r2;
+function applyOwn(){bridges.forEach((b,i)=>{const on=has(i)&&i!==7;b.g.visible=b.base.visible=on;b.sign.visible=has(i)});saleSigns.forEach((m,i)=>m.visible=!has(i+3));for(const k in trucks)trucks[k].forEach((t,i)=>t.visible=i<2+(G.own[k]||0));rwy2.visible=!!G.own.r2;
  AIR.length=BASE;for(const k in SIGN)if(G.own[k])AIR.push(SIGN[k]);for(const k in BUILD)BUILD[k].visible=!!G.own[k]}
 function shop(){modal=true;const box=$('box');box.innerHTML='<h2>Airport upgrades</h2><p>Cash available: $'+G.cash.toLocaleString('en-US')+'</p>';
  for(const[id,name,note,cost,has,buy,need]of SHOP){if(!name){const h=document.createElement('h3');h.textContent=id;box.appendChild(h);continue}
@@ -467,6 +470,12 @@ function shop(){modal=true;const box=$('box');box.innerHTML='<h2>Airport upgrade
 $('shop').onclick=()=>{$('menu').style.display='none';shop()};
 // buildings that appear when bought
 const BUILD={};const grp=k=>{const g=new THREE.Group();g.visible=false;S.add(g);return BUILD[k]=g};
+const decal=(w,d,x,z,draw,p=S)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:tex(512,Math.round(512*d/w),draw),roughness:.9,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}));m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);m.receiveShadow=true;p.add(m);return m};
+const saleSigns=[3,4,5,6,7].map(i=>decal(14,9,GX[i],-9,(g,w,h)=>{g.fillStyle='rgba(20,34,64,.82)';g.fillRect(0,0,w,h);g.strokeStyle='#ffc93c';g.lineWidth=10;g.setLineDash([34,20]);g.strokeRect(8,8,w-16,h-16);g.fillStyle='#fff';g.textAlign='center';g.font='bold 70px sans-serif';g.fillText(i===6?'East pier':i===7?'Cargo apron':'Stand '+(i+1),w/2,h*.46);g.fillStyle='#ffc93c';g.font='bold 46px sans-serif';g.fillText('Buy in the shop',w/2,h*.75)}));
+const apronFor=(k,x,label)=>{const g=grp(k);decal(20,25,x,-10.5,(c,w,h)=>{const u=w/20;c.fillStyle='#8f959a';c.fillRect(0,0,w,h);c.strokeStyle='#e9eef0';c.lineWidth=5;c.strokeRect(u*.8,u*4.6,u*18.4,u*18);c.strokeStyle='#f2c530';c.lineWidth=9;c.beginPath();c.moveTo(u*10,h);c.lineTo(u*10,u*14);c.stroke();c.fillStyle='#f2c530';c.fillRect(u*12,u*20.6,u*6,u*2.4);c.fillStyle='#14171a';c.font='bold 46px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(label,u*15,u*21.9)},g);return g};
+{const g=apronFor('g6',84,'A07');box(23,6,7,glass,79.5,3,-26.6,g);box(24,.55,8,M(0xf3f5f6),79.5,6.25,-26.6,g);box(22.6,.12,6.6,M(0x4a5158),79.5,6.56,-26.6,g);for(const x of[74,80,86])box(4,.2,2,glass,x,6.7,-26.6,g)}
+{const g=apronFor('g7',-84,'C01');box(17,5,7,M(0xc9a15a),-83,2.5,-27.5,g);box(17.6,.4,7.6,M(0x6b7178),-83,5.2,-27.5,g);for(const x of[-88,-83,-78])box(3.4,3.2,.2,M(0x3c4650),x,1.6,-23.9,g);
+ for(let i=0;i<14;i++)box(1.6,1.3,1.6,M([0x2f6fd0,0xd1495b,0x2a9d8f,0xf2a93b][i%4]),-92.5+(i%2)*1.8,.65+((i/2|0)%2)*1.3,-22+(i/4|0)*2.4,g)}
 function windows(w,h,d,c,x,y,z,g){solid(box(w,h,d,c,x,y,z,g));for(let k=1.2;k<h-.5;k+=1.8)box(w+.1,.8,d+.1,glass,x,y-h/2+k,z,g)}
 {const c=grp('cafe');solid(box(8,3,3,0xfaf3e0,-14,1.5,-33.5,c));box(9,.4,4.4,0xd1495b,-14,3.3,-33.5,c);const d=grp('duty');solid(box(10,3,3,0xfaf3e0,14,1.5,-33.5,d));box(11,.4,4.4,0x6a4c93,14,3.3,-33.5,d);
  const h=grp('hotel');box(60,2.4,30,0xe4d2a0,-25,-1.4,-80,h);box(58,.2,28,0x5b9450,-25,-.15,-80,h);box(5,.3,22,0x555c63,-10,0,-57,h);windows(20,14,8,0xfff4e6,-30,7,-84,h);solid(box(22,1,10,0xc25a3f,-30,14.6,-84,h));box(10,.2,6,0x3ec6e0,-12,.1,-78,h);
@@ -478,12 +487,13 @@ const TW={normal:{spawn:1,ev:1,goal:0},first:{name:'Opening day',note:'A calm st
  storm:{name:'Monsoon day',note:'Expect storms. Close the runway wisely.',hour:12,ev:.6,storm:1},night:{name:'Night shift',note:'Fly in the dark. Every fee pays 25% more.',hour:20,night:1},
  show:{name:'Boss: Island airshow',note:'Display jets overhead and a packed schedule. $6,000 reward.',hour:12,spawn:.68,goal:2,boss:'show'},state:{name:'Boss: State visit',note:'The State flight must leave on time. $6,000 reward.',hour:6,spawn:.85,boss:'state'}};
 const twist=()=>Object.assign({},TW.normal,G.day%10===0?TW.state:G.day%5===0?TW.show:TW[['first','rush','storm','night'][(G.day-1)%4]]);
-const allowed=f=>freeGates().filter(i=>!f.jumbo||[0,3,4,5].includes(i));
-{const sp=spawn;spawn=function(){const f=sp(),o=(AIR.find(a=>a[0]===f.air)||[])[3]||{};f.o=o;
+const allowed=f=>fit(f).filter(i=>!f.jumbo||WIDE.includes(i));
+{const sp=spawn;spawn=function(cargoOk){const f=sp(),o=(AIR.find(a=>a[0]===f.air)||[])[3]||{};f.o=o;
+ if(cargoOk&&has(7)&&Math.random()<.2&&!flights.some(x=>x!==f&&x.cargo)){f.cargo=true;f.o={};f.air='Island Cargo';f.code='IC'+G.n;S.remove(f.m);const m=planeMesh(0x8a5a1f,'Island Cargo');m.position.copy(f.m.position);m.userData.f=f;S.add(m);f.m=m;say(f.code+' is a freighter for the cargo apron.');return f}
  if(o.jumbo||(!o.fast&&G.day>1&&Math.random()<.22)){f.jumbo=true;f.m.scale.setScalar(1.5);f.due+=20;say(f.code+' is a jumbo. It needs longer at the gate.')}
  if(o.due)f.due=G.t+o.due+15;const g=allowed(f);f.pref=g.length?g[Math.random()*g.length|0]:0;return f}}
 {const dep=act.depart;act.depart=f=>{if(G.t<f.inspect)return say('Still inspecting '+f.code+'.');const was=f.state,cash=G.cash,on=G.sh.on;dep(f);if(was!=='ready'||f.state!=='lineup')return;
- const late=G.sh.on===on,base=late?700:1200,o=f.o||{};let extra=Math.round(base*((o.pay||1)-1))+(f.jumbo?1200:0)+(twist().night?base/4:0)+(G.own.cafe?200:0)+(G.own.duty?450:0)+(G.expert&&f.gate===f.pref?300:0)-(late&&o.fine||0);
+ const late=G.sh.on===on,base=late?700:1200,o=f.o||{};let extra=Math.round(base*((o.pay||1)-1))+(f.jumbo?1200:0)+(f.cargo?1500:0)+(twist().night?base/4:0)+(G.own.cafe?200:0)+(G.own.duty?450:0)+(G.expert&&f.gate===f.pref?300:0)-(late&&o.fine||0);
  G.cash+=extra;if(f.stateFlight&&!late)G.sh.state=true;coins(f.m.position,f.jumbo?10:6);if([3,5,10,15].includes(G.streak))banner(G.streak+' on time in a row!');
  pop(f.m.position,'+$'+(G.cash-cash),late?'Late':G.streak>1?'Streak '+G.streak:'On time!');const pops=$('tags').querySelectorAll('.pop');if(pops.length>1)pops[pops.length-2].remove()}}
 {const land=act.land;act.land=f=>{const was=f.state;land(f);if(was==='holding'&&f.state==='landing'&&f.fire){const ok=G.t<=f.fireBy;G.cash+=ok?1500:-2000;G.happy=clamp(G.happy+(ok?6:-15));say(ok?'Fire crews have it. Great work. +$1500':'Too slow. The engine is badly damaged. -$2000');fireTruck.userData.go=f}}}
@@ -493,7 +503,7 @@ function banner(t){const d=document.createElement('div');d.className='banner';d.
 const fireTruck=new THREE.Group();model('firetruck',6,fireTruck);fireTruck.position.set(58,0,-16);S.add(fireTruck);
 const jets=[0xff5d52,0xffc93c,0x2ea8ff].map((c,i)=>{const m=planeMesh(c,'Island Air');m.scale.setScalar(.55);m.visible=false;S.add(m);return{m,c,i}});let showT=0,smokeT=0;
 function tickExtras(dt){const lanes=1+(G.own.lane||0);G.queue=Math.max(0,G.queue-dt*(.45+.35*lanes)*(G.t<G.rush?3:1));if(G.queue>80)G.happy=clamp(G.happy-dt*.15);
- if(twist().boss==='state'&&!G.sh.sent&&G.t>G.end-SHIFT+60&&flights.length<6){G.sh.sent=true;const f=spawn();f.stateFlight=f.vip=f.jumbo=true;f.air='State Flight';f.m.scale.setScalar(1.5);ask('State visit',['James: the State flight is inbound.','It must take off on time to pass this level.'],[['Ready',()=>{G.sel=f.id},'go']])}}
+ if(twist().boss==='state'&&!G.sh.sent&&G.t>G.end-SHIFT+60&&flights.length<10){G.sh.sent=true;const f=spawn();f.stateFlight=f.vip=f.jumbo=true;f.air='State Flight';f.m.scale.setScalar(1.5);ask('State visit',['James: the State flight is inbound.','It must take off on time to pass this level.'],[['Ready',()=>{G.sel=f.id},'go']])}}
 function extras(run){qMesh.count=Math.min(QN,Math.round(G.queue));
  smokeT+=run;if(smokeT>.12){smokeT=0;for(const f of flights)if(f.fire&&['holding','landing'].includes(f.state)){puff(f.m.position.x,f.m.position.z,0);const q=puffs[puffs.length-1];q.s.material.color.setHex(0x333333);q.s.position.y=f.m.position.y+2;q.y=f.m.position.y}}
  const t=fireTruck.userData.go,home=tmp.set(58,0,-16);if(t&&!flights.includes(t))fireTruck.userData.go=null;const g=t&&t.state!=='gate'&&flights.includes(t)?t.m.position:home,dx=g.x-fireTruck.position.x,dz=g.z+4-fireTruck.position.z-(g===home?4:0),l=Math.hypot(dx,dz);if(l>1){const st=Math.min(l,30*run)/l;fireTruck.position.x+=dx*st;fireTruck.position.z+=dz*st;fireTruck.rotation.y=Math.atan2(-dz,dx)}
@@ -533,8 +543,8 @@ const gates=GX.map((x,gi)=>{const stairs=new THREE.Group();for(let i=0;i<7;i++)b
  const folk=[0,1,2,3,4,5].map(i=>{const p=person(i+gi);p.visible=false;S.add(p);return p});stairs.visible=cat.visible=false;S.add(stairs,cat);return{x,stairs,cat,lift,folk}});
 function turnaround(run){const now=performance.now()/1000;turnaround.t=(turnaround.t||0)+run;
  gates.forEach((g,i)=>{const f=flights.find(f=>f.gate===i&&['gate','boarding','ready'].includes(f.state));const off=f&&f.state==='gate'&&f.dt>0,on=f&&f.state==='boarding';
-  g.stairs.visible=!!f;g.cat.visible=!!off;if(off)g.lift.position.y+=((f.dt<6?2.7:1.6)-g.lift.position.y)*Math.min(1,run*3);
-  g.folk.forEach((p,k)=>{p.visible=!!(off||on);if(!p.visible)return;const u=(turnaround.t*.22+k/6)%1,a=on?1-u:u;
+  g.stairs.visible=!!f&&i!==7;g.cat.visible=!!off&&i!==7;if(off)g.lift.position.y+=((f.dt<6?2.7:1.6)-g.lift.position.y)*Math.min(1,run*3);
+  g.folk.forEach((p,k)=>{p.visible=!!(off||on)&&i!==7;if(!p.visible)return;const u=(turnaround.t*.22+k/6)%1,a=on?1-u:u;
    // from the foot of the stairs to the terminal door
    const x=g.x-4.6-Math.min(1,a*3)*.6,z=-14.3-a*6.2;p.position.set(x,0,z);p.rotation.y=on?-Math.PI/2:Math.PI/2;if(p.userData.mix)p.userData.mix.update(run*1.6);const sw=Math.sin(turnaround.t*9+k*2)*.6;p.userData.legs[0].rotation.z=sw;p.userData.legs[1].rotation.z=-sw})});
  sock.rotation.y+=((WD>0?0:Math.PI)+Math.sin(now*2)*.15-sock.rotation.y)*.05;sock.position.x=-92+2*Math.cos(sock.rotation.y);sock.position.z=32-2*Math.sin(sock.rotation.y)}
@@ -545,7 +555,7 @@ function status(f){return{holding:(f.medical?'Medical emergency. ':'')+'Circling
 const STEP={holding:0,landing:0,waiting:1,taxiing:1,gate:2,boarding:3,ready:4,lineup:4,takeoff:4},SHORT={holding:'Circling',landing:'Landing',waiting:'Needs gate',taxiing:'Taxiing',gate:'At gate',boarding:'Boarding',ready:'Ready',lineup:'Departing',takeoff:'Takeoff'};
 function actions(f){const a=[],add=(id,l,cls,off,i)=>a.push({id,l,cls,off,i});
  if(f.state==='holding')add('land',closed()?'Runway closed':landBusy()?'Runway busy':'Clear to land','go',landBusy());
- if((f.state==='landing'||f.state==='waiting')&&f.gate===null)freeGates().forEach(i=>add('gate','Gate '+(i+1),'go',false,i));
+ if((f.state==='landing'||f.state==='waiting')&&f.gate===null)fit(f).forEach(i=>add('gate','Gate '+(i+1),'go',false,i));
  if(f.state==='gate'){if(!f.fuel)add('fuel','Send fuel, $100','go',!free('fuel'));if(!f.bags)add('bags','Send bags, $100','go',!free('bags'))}
  if(f.state==='ready')add('depart',closed()?'Runway closed':runwayBusy()?'Runway busy':'Clear for takeoff','go',runwayBusy());
  return a}
@@ -554,7 +564,7 @@ const svg=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const PLANE='M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z';
 const ICON={land:PLANE,park:'M7 3h6.500a5.500 5.500 0 0 1 0 11H11v7H7zm4 4v3h2.500a1.500 1.500 0 0 0 0-3z',gate:'M11 3h3v18h-4V8H7V5z',fuel:'M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z',bags:'M9 3h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zm0 2v2h6V5z',depart:PLANE};
 const star=on=>'<svg class="star'+(on?' on':'')+'" viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.700 7.300.9-5.400 5 1.400 7.300L12 17.800l-6.500 3.600 1.400-7.300-5.4-5 7.300-.9z"/></svg>';
-const goalN=()=>Math.min(13,5+G.day)+twist().goal;
+const goalN=()=>Math.min(13,5+G.day,5+[0,1,2,3,4,5,6,7].filter(has).length)+twist().goal;
 let picking=null;
 function ui(){const h=G.t/60%24|0,m=G.t%60|0,pad=n=>String(n).padStart(2,'0');
  $('clock').textContent=pad(h)+':'+pad(m);$('cash').textContent=G.cash.toLocaleString('en-US');$('crews').textContent=free('fuel')+' + '+free('bags');$('queue').textContent=Math.round(G.queue);$('queue').style.color=G.queue>60?'#ff8a70':'';
@@ -574,7 +584,7 @@ function job(f){const s=f.state;
  if(s==='ready')return{a:'depart',icon:'depart',l:'Take off '+f.code,sub:runwayBusy()?'Wait for the runway':'Passengers are on board',off:runwayBusy(),t,urgent:left<15};
  return null}
 function tags(){
- if(!G.expert)for(const f of flights)if(f.gate===null&&['landing','waiting'].includes(f.state)){const g=freeGates();if(g.length)act.gate(f,(f.jumbo&&g.find(i=>[0,3,4,5].includes(i)))??g[0])}
+ if(!G.expert)for(const f of flights)if(f.gate===null&&['landing','waiting'].includes(f.state)){const g=fit(f);if(g.length)act.gate(f,(f.jumbo?g.find(i=>WIDE.includes(i)):undefined)??g[0])}
  const jobs=flights.map(f=>[f,job(f)]).filter(x=>x[1]),ready=jobs.filter(x=>!x[1].off),room=(G.queue>45&&G.t>G.qcool)||jobs.some(x=>x[1].a==='park')?2:3,shown=[...ready,...jobs.filter(x=>x[1].off)].slice(0,room).sort((a,b)=>a[0].id-b[0].id);
  const tray=$('tray'),qj=G.queue>45&&G.t>G.qcool,sig=shown.map(([f,j])=>[f.id,j.a,j.off,j.urgent,j.sub,j.gates]).join('|')+'/'+jobs.length+qj;
  if(tray.sig!==sig&&!tray.held){tray.sig=sig;tray.innerHTML=(jobs.length>shown.length?'<div class="more">'+(jobs.length-shown.length)+' more waiting</div>':'')+shown.map(([f,j])=>j.a==='park'?`<div class="park">${j.l}<small> ${j.sub}</small><div>${j.gates.map(i=>`<button data-a="gate" data-f="${f.id}" data-i="${i}">${i+1}</button>`).join('')}</div></div>`:`<button data-a="${j.a}" data-f="${f.id}" class="${j.urgent&&!j.off?'urgent':''}" ${j.off?'disabled':''}>${svg(ICON[j.icon])}<span>${j.l}<small>${j.sub}</small></span><b></b></button>`).join('')+(qj?`<button data-a="queue">${svg(ICON.bags)}<span>Open a fast lane<small>The terminal queue is getting long</small></span></button>`:'')}
@@ -630,7 +640,7 @@ let az=0,el=.95,dist=1,panX=-6,panZ=-2;const pts=new Map(),ray=new THREE.Raycast
 const cv=R.domElement;
 cv.addEventListener('pointerdown',e=>{lastTouch=performance.now()/1000;pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(pts.size===1)moved=0});
 cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
- if(pts.size===1){if(cam===0){const k=.22*dist,h=az+(C.aspect<1?1.3:.25),c=Math.cos(h),n=Math.sin(h);panX=Math.max(-75,Math.min(75,panX-dx*k*c-dy*k*n*1.2));panZ=Math.max(-85,Math.min(40,panZ+dx*k*n-dy*k*c*1.2))}else{az-=dx*.006;el=Math.max(.25,Math.min(1.45,el+dy*.005))}}else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.max(.3,Math.min(1.8,dist*pinch/d));pinch=d}});
+ if(pts.size===1){if(cam===0){const k=.22*dist,h=az+(C.aspect<1?1.3:.25),c=Math.cos(h),n=Math.sin(h);panX=Math.max(-85,Math.min(85,panX-dx*k*c-dy*k*n*1.2));panZ=Math.max(-85,Math.min(40,panZ+dx*k*n-dy*k*c*1.2))}else{az-=dx*.006;el=Math.max(.25,Math.min(1.45,el+dy*.005))}}else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.max(.3,Math.min(1.8,dist*pinch/d));pinch=d}});
 function up(e){if(e.type==='pointerup'&&pts.size===1&&moved<8){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},C);
  const hit=ray.intersectObjects(flights.map(f=>f.m),true)[0];picking=null;if(!hit){G.sel=null;tapped=null}if(hit){let o=hit.object;while(!o.userData.f)o=o.parent;G.sel=o.userData.f.id;tapped=G.sel;G.picked=true;say(o.userData.f.code+': '+status(o.userData.f));ui()}}pts.delete(e.pointerId);pinch=0}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -700,7 +710,7 @@ function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
  for(const f of flights){const L=f.m.userData.lights;L[2].visible=now%1100<90;L[3].visible=(now+500)%1100<120;L[0].visible=L[1].visible=true}
  setBridges(dt*(paused?0:speed*3));effects(live,live*speed);extras(live*speed);physical();turnaround(live*Math.min(speed,2));audio();radar.rotation.y+=dt*2;beacon.visible=now%1200<600;camera(dt);
  R.render(S,C);acc+=dt;if(acc>.2){acc=0;ui()}requestAnimationFrame(loop)}
-function start(d){G=fresh();try{const s=JSON.parse(d&&d.G?JSON.stringify(d.G):localStorage.getItem('lia'));if(s){Object.assign(G,s,{next:0,sel:null});if(!s.end){G.end=G.t+SHIFT;G.sh=newShift(G.cash);G.nextEv=G.t+60}}}catch(e){}WD=windFor(G.day);$('expert').textContent='Gate choice: '+(G.expert?'expert':'automatic');applyOwn();size();spawn();G.next=15;ui();startScreen();requestAnimationFrame(loop)}
+function start(d){G=fresh();try{const s=JSON.parse(d&&d.G?JSON.stringify(d.G):localStorage.getItem('lia'));if(s){Object.assign(G,s,{next:0,sel:null});if(!s.v2){G.own=Object.assign({g3:1},G.own)}if(!s.end){G.end=G.t+SHIFT;G.sh=newShift(G.cash);G.nextEv=G.t+60}}}catch(e){}WD=windFor(G.day);$('expert').textContent='Gate choice: '+(G.expert?'expert':'automatic');applyOwn();size();spawn();G.next=15;ui();startScreen();requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
