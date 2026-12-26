@@ -83,7 +83,7 @@ button.go{background:var(--go);box-shadow:0 4px 0 var(--god)}button:disabled{opa
 <div id="goal"><div class="row"><span id="level">Level 1</span><span id="stars"></span><span id="count">0/6</span></div><div id="prog"><i></i></div><div id="sinfo"><span id="clock">06:00</span><span id="rw"></span></div></div>
 <div id="msg">Tap the green button below.</div>
 <div id="foot"><button id="shopbtn">Shop</button><div id="crewbox" class="pill">Crews <span id="crews">2 + 2</span><br>Queue <span id="queue">0</span></div><button id="speed">1x</button></div>
-<div id="menu"><div id="mbox"><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button id="cam">Map</button><button id="snd">Sound off</button><button id="auto">Auto off</button><button id="expert">Gate choice: automatic</button><button id="shop">Shop</button><button id="pause">Pause</button></div></div>
+<div id="menu"><div id="mbox"><h2>Paused</h2><button class="go" id="resume">Keep playing</button><button id="cam">Map</button><button id="snd">Sound off</button><button id="auto">Auto off</button><button id="voice">Voice on</button><button id="expert">Gate choice: automatic</button><button id="shop">Shop</button><button id="pause">Pause</button></div></div>
 <div id="modal"><div id="box"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -187,8 +187,8 @@ function life(dt,night){const t=performance.now()/1000;people.forEach((p,i)=>{le
  pBody.instanceMatrix.needsUpdate=pHead.instanceMatrix.needsUpdate=true;
  for(const c of cars){let v=c.v;for(const o of cars){const gap=(o.g.position.x-c.g.position.x)*Math.sign(c.v);if(o!==c&&Math.sign(o.v)===Math.sign(c.v)&&gap>0&&gap<7)v=Math.sign(c.v)*Math.min(Math.abs(v),Math.abs(o.now??o.v))*(gap<4?.5:1)}c.now=v;c.g.position.x+=v*dt;if(c.g.position.x>95)c.g.position.x=-95;if(c.g.position.x<-95)c.g.position.x=95;c.head.visible=night}}
 // planes and trucks
-const AIR=[['Serendib Air','SD',0x0f8b8d],['Monsoon Jet','MJ',0x7b4fc9],['Coral Wings','CW',0xe4572e],['Lotus Express','LX',0xd6336c]];
-const CITY=['Malé','Chennai','Singapore','Dubai','Bangkok','Doha','Kuala Lumpur'];
+const AIR=[['Island Air','IA',0x0f8b8d],['Monsoon Jet','MJ',0x7b4fc9],['Coral Wings','CW',0xe4572e],['Lotus Express','LX',0xd6336c]];
+const CITY=['London','Manchester','Liverpool','Bristol','Oxford','York','Brighton'];
 function slab(pts,th,c){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});return solid(new THREE.Mesh(g,mat(c)))}
 const fanTex=tex(128,128,g=>{g.fillStyle='#14181c';g.fillRect(0,0,128,128);g.translate(64,64);for(let i=0;i<18;i++){g.rotate(Math.PI/9);g.fillStyle='#9aa6b0';g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(30,-4,62,8);g.lineTo(62,18);g.quadraticCurveTo(28,6,0,0);g.fill()}});
 const liveries={};
@@ -233,8 +233,8 @@ Object.values(trucks).forEach(a=>a.forEach((t,i)=>{t.home=new THREE.Vector3(t.po
 let G,flights=[];
 const SHIFT=360,newShift=cash=>({dep:0,on:0,div:0,cash});
 const fresh=()=>({t:360,cash:5000,deps:0,on:0,happy:90,n:100,next:0,sel:null,day:1,end:360+SHIFT,sh:newShift(5000),own:{},queue:0,qcool:0,rush:0,block:0,expert:false,closed:0,nextEv:420,broke:null});
-function say(t){chat(/crew|truck|gate|fuel|bag|queue|lane|passenger/i.test(t)?'Ruwan':'Nimal',t)}
-function chat(who,t){const m=$('msg');m.innerHTML='<i style="background:'+(who==='Nimal'?'#2ea8ff':'#f08a24')+'">'+who[0]+'</i><span><b>'+who+(who==='Nimal'?', tower':', ground chief')+'</b></span>';m.lastChild.append(t);m.style.opacity=1;clearTimeout(chat.h);chat.h=setTimeout(()=>m.style.opacity=0,4500)}
+function say(t){chat(/crew|truck|gate|fuel|bag|queue|lane|passenger/i.test(t)?'Jack':'James',t)}
+function chat(who,t){const m=$('msg');m.innerHTML='<i style="background:'+(who==='James'?'#2ea8ff':'#f08a24')+'">'+who[0]+'</i><span><b>'+who+(who==='James'?', tower':', ground chief')+'</b></span>';m.lastChild.append(t);m.style.opacity=1;clearTimeout(chat.h);chat.h=setTimeout(()=>m.style.opacity=0,4500)}
 function save(){try{localStorage.setItem('lia',JSON.stringify(G))}catch(e){}}
 function spawn(){const a=AIR[Math.random()*AIR.length|0],m=planeMesh(a[2],a[0]);S.add(m);
  const f={id:++G.n,code:a[1]+G.n,air:a[0],city:CITY[Math.random()*CITY.length|0],state:'holding',ang:Math.random()*6,gate:null,m,path:[],due:G.t+115,res:55+Math.random()*45|0,fuel:0,bags:0,dt:0,bt:0};
@@ -313,9 +313,9 @@ function event(){const holding=flights.filter(f=>f.state==='holding');const kind
  if(holding.length&&G.day>1)kinds.push('fire');
  const parked=flights.filter(f=>['gate','boarding','ready'].includes(f.state));if(parked.length)kinds.push('bird');kinds.push('intruder');if(twist().storm)kinds.push('storm','storm','storm');
  const k=kinds[Math.random()*kinds.length|0];
- if(k==='fire'){const f=holding[Math.random()*holding.length|0];f.fire=true;f.fireBy=G.t+14;ask('Engine fire',['Nimal: '+f.code+' has smoke from an engine.','Land it within 14 minutes. Fire trucks are standing by.'],[['Clear the way',()=>{G.sel=f.id},'go']]);return}
- if(k==='bird'){const f=parked[Math.random()*parked.length|0];ask('Bird strike',['Ruwan: '+f.code+' hit birds on the way in.'],[['Inspect properly (12 min)',()=>{f.inspect=G.t+12},'go'],['Quick look and release (risky)',()=>{if(Math.random()<.4){G.cash-=1500;G.happy=clamp(G.happy-10);f.inspect=G.t+30;say('We found damage. Longer repair needed. -$1500')}else say('No damage found. Good to go.')}]]);return}
- if(k==='intruder'){ask('Runway intruder',['Nimal: someone is on the runway.'],[['Send patrol, $800 (5 min closed)',()=>{G.cash-=800;G.block=G.t+5},'go'],['Wait for police (16 min closed)',()=>{G.block=G.t+16}]]);return}
+ if(k==='fire'){const f=holding[Math.random()*holding.length|0];f.fire=true;f.fireBy=G.t+14;ask('Engine fire',['James: '+f.code+' has smoke from an engine.','Land it within 14 minutes. Fire trucks are standing by.'],[['Clear the way',()=>{G.sel=f.id},'go']]);return}
+ if(k==='bird'){const f=parked[Math.random()*parked.length|0];ask('Bird strike',['Jack: '+f.code+' hit birds on the way in.'],[['Inspect properly (12 min)',()=>{f.inspect=G.t+12},'go'],['Quick look and release (risky)',()=>{if(Math.random()<.4){G.cash-=1500;G.happy=clamp(G.happy-10);f.inspect=G.t+30;say('We found damage. Longer repair needed. -$1500')}else say('No damage found. Good to go.')}]]);return}
+ if(k==='intruder'){ask('Runway intruder',['James: someone is on the runway.'],[['Send patrol, $800 (5 min closed)',()=>{G.cash-=800;G.block=G.t+5},'go'],['Wait for police (16 min closed)',()=>{G.block=G.t+16}]]);return}
  if(k==='storm')ask('Monsoon storm',['A heavy cell is moving over the runway.','Circling planes keep burning fuel.'],[
   ['Close runway for 20 min (safe)',()=>{G.closed=G.t+20;say('Runway closed for 20 minutes.')},'go'],
   ['Stay open (35% chance of a skid)',()=>{if(Math.random()<.35){G.cash-=2000;G.happy=clamp(G.happy-12);G.closed=G.t+35;say('A plane skidded. Runway shut 35 min. -$2000')}else say('The storm passed. Good call.')}]]);
@@ -365,12 +365,18 @@ function initAudio(){const x=new (window.AudioContext||window.webkitAudioContext
 function tone(freq,at,len,vol,type='sine'){const x=au.x,o=x.createOscillator(),g=x.createGain(),t=x.currentTime+at;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(x.destination);o.start(t);o.stop(t+len+.05)}
 const chime=()=>{if(soundOn&&!paused){tone(784,0,.7,.12);tone(622,.35,1,.12)}};
 function screech(){if(!soundOn)return;const x=au.x,src=x.createBufferSource(),fl=x.createBiquadFilter(),g=x.createGain(),t=x.currentTime;src.buffer=au.buf;fl.type='bandpass';fl.frequency.value=1500;fl.Q.value=9;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);src.connect(fl).connect(g).connect(x.destination);src.start(t);src.stop(t+.5)}
-function radio(text){if(!soundOn||!window.speechSynthesis||speed>2)return;tone(1800,0,.08,.05,'square');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=1.1;u.pitch=.9;u.volume=.8;speechSynthesis.speak(u)}
-const callsign=f=>f.air+' '+String(f.id).split('').join(' ');
+// pick the most human sounding English voice this device has
+let voice=null,voiceOn=true;
+function pickVoice(){if(!window.speechSynthesis)return;const score=v=>(/natural|neural|premium|enhanced|siri/i.test(v.name+v.voiceURI)?100:0)+(/google uk english|daniel|serena|kate|arthur|samantha/i.test(v.name)?40:0)+(/^en[-_]GB/i.test(v.lang)?10:/^en/i.test(v.lang)?5:-1000)-(/compact|eloquence|espeak|albert|zarvox|fred|trinoids|whisper|bells|organ|bubbles|jester|boing|wobble|cellos|news|grandma|grandpa|rocko|shelley|sandy|flo|eddy|reed/i.test(v.name+v.voiceURI)?200:0);
+ voice=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0]||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function radio(text){if(!soundOn||!voiceOn||!window.speechSynthesis||speed>2)return;if(!voice)pickVoice();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-GB';u.rate=1;u.pitch=1;u.volume=.9;speechSynthesis.speak(u)}
+const callsign=f=>f.air;
+const any=(...a)=>a[Math.random()*a.length|0];
 {const land=act.land,gate=act.gate,dep=act.depart;
- act.land=f=>{const was=f.state;land(f);if(was==='holding'&&f.state==='landing')radio(callsign(f)+', cleared to land, runway zero nine.')};
- act.gate=(f,i)=>{const was=f.gate;gate(f,i);if(was===null&&f.gate===i)radio(callsign(f)+', taxi to gate '+(i+1)+'.')};
- act.depart=f=>{const was=f.state;dep(f);if(was==='ready'&&f.state==='lineup')radio(callsign(f)+', pushback approved, runway zero nine, cleared for takeoff.')}}
+ act.land=f=>{const was=f.state;land(f);if(was==='holding'&&f.state==='landing')radio(any(callsign(f)+', you are clear to land.','Okay '+callsign(f)+', come on in.',callsign(f)+', the runway is yours.'))};
+ act.gate=(f,i)=>{const was=f.gate;gate(f,i);if(was===null&&f.gate===i)radio(any(callsign(f)+', head over to gate '+(i+1)+'.','Gate '+(i+1)+' for you, '+callsign(f)+'.'))};
+ act.depart=f=>{const was=f.state;dep(f);if(was==='ready'&&f.state==='lineup')radio(any(callsign(f)+', you are good to go.','Safe flight, '+callsign(f)+'.',callsign(f)+', clear for takeoff.'))}}
 function audio(){if(!soundOn)return;let roar=0,hiss=0,pitch=600;const quiet=paused||modal;
  for(const f of flights){const near=1/(1+Math.pow(C.position.distanceTo(f.m.position)/55,2));
   const thrust={takeoff:1,landing:f.m.position.y<.5&&f.m.position.x<20?.8:.4,holding:.12,taxiing:.2,lineup:.2,waiting:.08}[f.state]||0,v=thrust*near;
@@ -380,7 +386,9 @@ function audio(){if(!soundOn)return;let roar=0,hiss=0,pitch=600;const quiet=paus
  set(au.roar.g,Math.min(.9,roar*1.4));au.roar.fl.frequency.setTargetAtTime(220+roar*900,t,.2);set(au.wg,Math.min(.04,roar*.07));au.whine.frequency.setTargetAtTime(pitch,t,.4);
  set(au.hiss.g,Math.min(.05,hiss*.1)+.006);set(au.rain.g,storming()?.14:0)}
 document.addEventListener('visibilitychange',()=>{if(au){if(document.hidden){au.x.suspend();window.speechSynthesis&&speechSynthesis.cancel()}else if(soundOn)au.x.resume()}});
-$('snd').onclick=e=>{soundOn=!soundOn;if(soundOn){if(!au)initAudio();au.x.resume();chime();radio('Island tower, on the air.')}else if(au){au.x.suspend();window.speechSynthesis&&speechSynthesis.cancel()}e.target.textContent=soundOn?'Sound on':'Sound off';e.target.classList.toggle('on',soundOn)};
+$('voice').onclick=e=>{voiceOn=!voiceOn;e.target.textContent=voiceOn?'Voice on':'Voice off';try{localStorage.setItem('lia-voice',voiceOn?'1':'0')}catch(x){}if(!voiceOn)window.speechSynthesis&&speechSynthesis.cancel();else radio('Voice is back on.')};
+try{if(localStorage.getItem('lia-voice')==='0'){voiceOn=false;$('voice').textContent='Voice off'}}catch(x){}
+$('snd').onclick=e=>{soundOn=!soundOn;if(soundOn){if(!au)initAudio();au.x.resume();chime();radio('Hello, James in the tower here.')}else if(au){au.x.suspend();window.speechSynthesis&&speechSynthesis.cancel()}e.target.textContent=soundOn?'Sound on':'Sound off';e.target.classList.toggle('on',soundOn)};
 // shop
 const lvl=(k,max)=>[()=>(G.own[k]||0)>=max,()=>G.own[k]=(G.own[k]||0)+1];
 const one=k=>[()=>!!G.own[k],()=>G.own[k]=1];
@@ -427,9 +435,9 @@ function coins(pos,n){proj.copy(pos);proj.project(C);const x=Math.max(20,Math.mi
  for(let i=0;i<n;i++){const c=document.createElement('div');c.className='coin';c.style.transform=`translate(${x+Math.random()*60-30}px,${y+Math.random()*40-20}px)`;document.body.appendChild(c);setTimeout(()=>{c.style.transform='translate(20px,22px) scale(.7)'},30+i*70);setTimeout(()=>{c.remove();if(soundOn&&au&&i%2===0)tone(1568,0,.1,.06)},850+i*70)}}
 function banner(t){const d=document.createElement('div');d.className='banner';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 const fireTruck=new THREE.Group();solid(box(5,1.8,2.2,0xd62828,0,1.4,0,fireTruck));solid(box(1.6,2.2,2.2,0xd62828,2.6,1.6,0,fireTruck));box(4,.25,.6,0xcfd6dc,-.3,2.6,0,fireTruck);for(const x of[-1.6,2.4])for(const z of[-1.1,1.1]){const w=cyl(.55,.55,.4,0x15171a,x,.55,z,fireTruck);w.rotation.x=Math.PI/2}fireTruck.position.set(58,0,-16);S.add(fireTruck);
-const jets=[0xff5d52,0xffc93c,0x2ea8ff].map((c,i)=>{const m=planeMesh(c,'Serendib Air');m.scale.setScalar(.55);m.visible=false;S.add(m);return{m,c,i}});let showT=0,smokeT=0;
+const jets=[0xff5d52,0xffc93c,0x2ea8ff].map((c,i)=>{const m=planeMesh(c,'Island Air');m.scale.setScalar(.55);m.visible=false;S.add(m);return{m,c,i}});let showT=0,smokeT=0;
 function tickExtras(dt){const lanes=1+(G.own.lane||0);G.queue=Math.max(0,G.queue-dt*(.45+.35*lanes)*(G.t<G.rush?3:1));if(G.queue>80)G.happy=clamp(G.happy-dt*.15);
- if(twist().boss==='state'&&!G.sh.sent&&G.t>G.end-SHIFT+60&&flights.length<6){G.sh.sent=true;const f=spawn();f.stateFlight=f.vip=f.jumbo=true;f.air='State Flight';f.m.scale.setScalar(1.5);ask('State visit',['Nimal: the State flight is inbound.','It must take off on time to pass this level.'],[['Ready',()=>{G.sel=f.id},'go']])}}
+ if(twist().boss==='state'&&!G.sh.sent&&G.t>G.end-SHIFT+60&&flights.length<6){G.sh.sent=true;const f=spawn();f.stateFlight=f.vip=f.jumbo=true;f.air='State Flight';f.m.scale.setScalar(1.5);ask('State visit',['James: the State flight is inbound.','It must take off on time to pass this level.'],[['Ready',()=>{G.sel=f.id},'go']])}}
 function extras(run){qMesh.count=Math.min(QN,Math.round(G.queue));
  smokeT+=run;if(smokeT>.12){smokeT=0;for(const f of flights)if(f.fire&&['holding','landing'].includes(f.state)){puff(f.m.position.x,f.m.position.z,0);const q=puffs[puffs.length-1];q.s.material.color.setHex(0x333333);q.s.position.y=f.m.position.y+2;q.y=f.m.position.y}}
  const t=fireTruck.userData.go,home=tmp.set(58,0,-16);if(t&&!flights.includes(t))fireTruck.userData.go=null;const g=t&&t.state!=='gate'&&flights.includes(t)?t.m.position:home,dx=g.x-fireTruck.position.x,dz=g.z+4-fireTruck.position.z-(g===home?4:0),l=Math.hypot(dx,dz);if(l>1){const st=Math.min(l,30*run)/l;fireTruck.position.x+=dx*st;fireTruck.position.z+=dz*st;fireTruck.rotation.y=Math.atan2(-dz,dx)}
@@ -498,7 +506,7 @@ function tags(){
  for(const[k,el]of tagMap)if(!seen.has(k)){el.remove();tagMap.delete(k)}}
 $('tray').addEventListener('pointerdown',()=>$('tray').held=true);
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>$('tray').held=false,60));
-$('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||modal)return;$('tray').held=false;const a=b.dataset.a;if(a==='queue'){G.rush=G.t+25;G.qcool=G.t+45;chat('Ruwan','Fast lane is open. Queue is moving.');tags();return}const f=flights.find(f=>f.id===+b.dataset.f);if(!f)return;
+$('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||modal)return;$('tray').held=false;const a=b.dataset.a;if(a==='queue'){G.rush=G.t+25;G.qcool=G.t+45;chat('Jack','Fast lane is open. Queue is moving.');tags();return}const f=flights.find(f=>f.id===+b.dataset.f);if(!f)return;
  if(a==='service'){if(!f.fuel&&free('fuel'))act.fuel(f);if(!f.bags&&free('bags'))act.bags(f)}else act[a](f,+b.dataset.i);
  G.sel=f.id;if(soundOn&&au)tone(988,0,.15,.1);tags();ui()});
 function pop(pos,big,small){proj.copy(pos);proj.y+=6;proj.project(C);const d=document.createElement('div');d.className='pop';d.innerHTML=big+(small?'<small>'+small+'</small>':'');
