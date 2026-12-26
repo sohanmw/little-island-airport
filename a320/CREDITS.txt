@@ -3,3 +3,4 @@ https://github.com/legoboyvdlp/A320-family
 Licence: GNU General Public License version 2 (see LICENSE in this folder).
 Modified December 2026: converted to a compact web mesh, parts removed, textures resized and repainted
 in a fictional airline livery. The conversion scripts are convert.py and ac.py in this folder.
+The game copy in a320/game is made with convert_game.py, then simplify.js (meshoptimizer) to reduce triangles.
