@@ -60,7 +60,7 @@ button.on{background:var(--warn);color:#2a1a00}
 <div id="shift"><span id="sinfo"></span><span id="rw"></span></div>
 </div>
 <div id="msg" class="glass">Welcome, Director. Clear your first flight to land.</div>
-<div id="side"><button class="glass" id="cam">Map</button><button class="glass" id="pause">Pause</button><button class="glass" id="speed">1x</button><button class="glass" id="auto">Auto off</button><button class="glass" id="reset">Restart</button></div>
+<div id="side"><button class="glass" id="cam">Map</button><button class="glass" id="pause">Pause</button><button class="glass" id="speed">1x</button><button class="glass" id="snd">Sound off</button><button class="glass" id="auto">Auto off</button><button class="glass" id="reset">Restart</button></div>
 <div id="dock" class="glass"><div id="chips"></div><div id="card"></div></div>
 <div id="modal"><div id="box"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -289,6 +289,7 @@ function effects(dt,run){
   u.gear.visible=!(f.state==='holding'||(f.state==='takeoff'&&y>10));
   u.land.visible=(f.state==='landing'&&m.position.x>-175)||(f.state==='takeoff');
   const on=!['holding','gate','boarding','ready','waiting'].includes(f.state);for(const fan of u.fans)fan.rotation.z+=run*(on?22:1.5);
+  if(f.state==='landing'&&u.y>.15&&y<=.15)screech();
   if(f.state==='landing'&&u.y>.15&&y<=.15)for(let i=0;i<14;i++)puff(m.position.x-1-Math.random()*2,m.position.z+(i%2?1.4:-1.4),i*.06);
   u.y=y;
   const rev=f.state==='lineup'&&f.path[0]&&f.path[0].rev;
@@ -296,6 +297,31 @@ function effects(dt,run){
  for(const f of flights)if(f.tug&&!(f.state==='lineup'&&f.path[0]&&f.path[0].rev)){S.remove(f.tug);f.tug=null}
  for(const p of[...puffs]){p.age+=run;const a=p.age;p.s.visible=a>0;if(a<0)continue;p.s.scale.setScalar(1+a*4);p.s.position.y=.6+a*1.2;p.s.position.x-=run*2;p.s.material.opacity=Math.max(0,.6-a*.4);if(a>1.5){S.remove(p.s);p.s.material.dispose();puffs.splice(puffs.indexOf(p),1)}}}
 function puff(x,z,delay){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xdddddd,transparent:true,depthWrite:false}));s.position.set(x,.6,z);s.visible=false;S.add(s);puffs.push({s,age:-delay})}
+// sound: synthesised engines, rain, chimes and tower radio
+let au=null,soundOn=false;
+function initAudio(){const x=new (window.AudioContext||window.webkitAudioContext)(),buf=x.createBuffer(1,x.sampleRate*2,x.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const noise=(type,freq,q)=>{const src=x.createBufferSource(),fl=x.createBiquadFilter(),g=x.createGain();src.buffer=buf;src.loop=true;fl.type=type;fl.frequency.value=freq;fl.Q.value=q;g.gain.value=0;src.connect(fl).connect(g).connect(x.destination);src.start(0,Math.random());return{g,fl}};
+ const whine=x.createOscillator(),wg=x.createGain();whine.type='triangle';whine.frequency.value=600;wg.gain.value=0;whine.connect(wg).connect(x.destination);whine.start();
+ au={x,buf,roar:noise('lowpass',300,.7),hiss:noise('bandpass',2400,.8),rain:noise('highpass',3000,.5),whine,wg}}
+function tone(freq,at,len,vol,type='sine'){const x=au.x,o=x.createOscillator(),g=x.createGain(),t=x.currentTime+at;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(x.destination);o.start(t);o.stop(t+len+.05)}
+const chime=()=>{if(soundOn&&!paused){tone(784,0,.7,.12);tone(622,.35,1,.12)}};
+function screech(){if(!soundOn)return;const x=au.x,src=x.createBufferSource(),fl=x.createBiquadFilter(),g=x.createGain(),t=x.currentTime;src.buffer=au.buf;fl.type='bandpass';fl.frequency.value=1500;fl.Q.value=9;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);src.connect(fl).connect(g).connect(x.destination);src.start(t);src.stop(t+.5)}
+function radio(text){if(!soundOn||!window.speechSynthesis||speed>2)return;tone(1800,0,.08,.05,'square');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=1.1;u.pitch=.9;u.volume=.8;speechSynthesis.speak(u)}
+const callsign=f=>f.air+' '+String(f.id).split('').join(' ');
+{const land=act.land,gate=act.gate,dep=act.depart;
+ act.land=f=>{const was=f.state;land(f);if(was==='holding'&&f.state==='landing')radio(callsign(f)+', cleared to land, runway zero nine.')};
+ act.gate=(f,i)=>{const was=f.gate;gate(f,i);if(was===null&&f.gate===i)radio(callsign(f)+', taxi to gate '+(i+1)+'.')};
+ act.depart=f=>{const was=f.state;dep(f);if(was==='ready'&&f.state==='lineup')radio(callsign(f)+', pushback approved, runway zero nine, cleared for takeoff.')}}
+function audio(){if(!soundOn)return;let roar=0,hiss=0,pitch=600;const quiet=paused||modal;
+ for(const f of flights){const near=1/(1+Math.pow(C.position.distanceTo(f.m.position)/55,2));
+  const thrust={takeoff:1,landing:f.m.position.y<.5&&f.m.position.x<20?.8:.4,holding:.12,taxiing:.2,lineup:.2,waiting:.08}[f.state]||0,v=thrust*near;
+  if(v>roar){roar=v;pitch=420+thrust*900}hiss+=thrust>0?near*.15:0;
+  if(f.state==='boarding'&&!f.chimed){f.chimed=true;chime()}}
+ const t=au.x.currentTime,set=(g,v)=>g.gain.setTargetAtTime(quiet?0:v,t,.15);
+ set(au.roar.g,Math.min(.9,roar*1.4));au.roar.fl.frequency.setTargetAtTime(220+roar*900,t,.2);set(au.wg,Math.min(.04,roar*.07));au.whine.frequency.setTargetAtTime(pitch,t,.4);
+ set(au.hiss.g,Math.min(.05,hiss*.1)+.006);set(au.rain.g,closed()?.14:0)}
+document.addEventListener('visibilitychange',()=>{if(au){if(document.hidden){au.x.suspend();window.speechSynthesis&&speechSynthesis.cancel()}else if(soundOn)au.x.resume()}});
+$('snd').onclick=e=>{soundOn=!soundOn;if(soundOn){if(!au)initAudio();au.x.resume();chime();radio('Island tower, on the air.')}else if(au){au.x.suspend();window.speechSynthesis&&speechSynthesis.cancel()}e.target.textContent=soundOn?'Sound on':'Sound off';e.target.classList.toggle('on',soundOn)};
 // UI
 let last='',pressing=false,toastT=0;
 function status(f){return{holding:(f.medical?'🚑 Medical emergency. ':'')+'Circling with fuel for '+Math.ceil(f.res)+' min',landing:'Landing'+(f.gate!==null?', then gate '+(f.gate+1):''),waiting:'On the ground. Pick a gate.',taxiing:'Taxiing to gate '+(f.gate+1),
@@ -378,7 +404,7 @@ function loop(now){const dt=Math.min(.05,(now-prev)/1000);prev=now;
  if(!paused){for(let i=0;i<speed&&!modal;i++){update(dt);if(isAuto&&!modal)auto()}}
  light();const live=paused||modal?0:dt;life(live*Math.min(speed,2),isNight);waveTex.offset.x+=dt*.004;waveTex.offset.y+=dt*.002;clouds.forEach(c=>{c.position.x+=dt*1.5;if(c.position.x>650)c.position.x=-650});
  for(const f of flights){const L=f.m.userData.lights;L[2].visible=now%1100<90;L[3].visible=(now+500)%1100<120;L[0].visible=L[1].visible=true}
- setBridges(dt*(paused?0:speed*3));effects(live,live*speed);radar.rotation.y+=dt*2;beacon.visible=now%1200<600;camera(dt);
+ setBridges(dt*(paused?0:speed*3));effects(live,live*speed);audio();radar.rotation.y+=dt*2;beacon.visible=now%1200<600;camera(dt);
  R.render(S,C);acc+=dt;if(acc>.2){acc=0;ui()}requestAnimationFrame(loop)}
 function start(d){G=fresh();try{const s=JSON.parse(d&&d.G?JSON.stringify(d.G):localStorage.getItem('lia'));if(s){Object.assign(G,s,{next:0,sel:null});if(!s.end){G.end=G.t+SHIFT;G.sh=newShift(G.cash);G.nextEv=G.t+60}}}catch(e){}size();spawn();G.next=15;ui();requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>({G}));
