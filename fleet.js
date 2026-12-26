@@ -10,7 +10,7 @@ note.textContent='New planes: loading';document.body.appendChild(note);
 const simple=planeMesh;
 planeMesh=(col,name)=>{const g=simple(col,name);if(PAINT[name]){kit?dress(g,PAINT[name]):waiting.push([g,PAINT[name]])}return g};
 const K=.4525/1.15,X=-1.85/1.15;   // span matches the old plane, front door stays at the air bridge
-function dress(g,code){const u=g.userData;
+function dress(g,code){const u=g.userData;u.dressed=true;
  for(const c of[...g.children])if(c.isMesh&&c!==u.beam)g.remove(c);
  while(u.gear.children.length)u.gear.remove(u.gear.children[0]);
  u.fans=[];
@@ -30,6 +30,8 @@ const geo=Object.entries(head).map(([n,h])=>{const q=new THREE.BufferGeometry();
 const paint={};await Promise.all(Object.values(PAINT).map(async c=>paint[c]=std({map:await tex(c),roughness:.34,metalness:.18,envMapIntensity:1.1})));
 const mat={metal:std({color:lin(0x9aa2ab),metalness:.7,roughness:.4})};
 for(const n of['static','gear','engine'])mat[n]=std({map:await tex(n),roughness:.55,metalness:.35,envMapIntensity:.9});
-kit={geo,paint,mat};for(const[g,c]of waiting.splice(0))dress(g,c);window.fleetReady=true;note.textContent='New planes: on';setTimeout(()=>note.remove(),8000);
+kit={geo,paint,mat};for(const[g,c]of waiting.splice(0))dress(g,c);
+// flights already in the game when it opened were built before this file ran
+for(const f of flights)if(!f.m.userData.dressed)dress(f.m,PAINT[f.air]||'IA');window.fleetReady=true;note.textContent='New planes: on';setTimeout(()=>note.remove(),8000);
 })().catch(e=>{console.error('A320 not loaded, keeping simple planes',e);note.style.whiteSpace='normal';note.textContent='New planes failed: '+(e&&(e.message||e.type)||e)});
 })();
