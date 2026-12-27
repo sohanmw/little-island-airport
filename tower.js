@@ -101,6 +101,12 @@ function buildTanks(){
   add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rail),60,.05,6),yellow,0,0,0);
   rod(V(x-.8,.8,Z+R0-.2),V(x-.8,.8,-33.6),.2,yellow);const w=add(new THREE.TorusGeometry(.34,.06,6,20),red,x-.8,1.2,-34.9);w.rotation.x=Math.PI/2;C(.07,.07,.5,dark,x-.8,1,-34.9,8)});
  many(new THREE.BoxGeometry(.3,.07,.7),dark,steps);many(new THREE.CylinderGeometry(.03,.03,1,6),yellow,posts);
+ // tank manways, ladders, valves and number plates, and tyre marks on the loading lanes
+ for(const[x,H]of[[-97.5,7.6],[-88,9],[-78.5,9],[-69,7.6]]){const mh=add(new THREE.CylinderGeometry(.55,.55,.18,20),dark,x-2,.95,Z+2.97);mh.rotation.set(Math.PI/2,0,-.6,'ZXY');
+  for(const dx of[-.3,.3])C(.035,.035,H+.6,steel,x+1.3+dx,(H+.6)/2,Z+3.34,6);for(let y=.5;y<H+.4;y+=.45)B(.6,.05,.05,steel,x+1.3,y,Z+3.34,false);
+  for(const[vy,vz]of[[.8,-33.6]]){C(.28,.28,.14,dark,x-.8,vy,vz-.45,14).rotation.x=Math.PI/2;C(.28,.28,.14,dark,x-.8,vy,vz+.2,14).rotation.x=Math.PI/2}}
+ const skid=tex(512,64,(g,w,h)=>{g.clearRect(0,0,w,h);for(const y of[14,44])for(let i=0;i<90;i++){g.fillStyle='rgba(20,22,26,'+(.05+Math.random()*.1)+')';g.fillRect(Math.random()*w-40,y+Math.random()*4,60+Math.random()*120,5)}});
+ for(const[z,w]of[[-30.2,26],[-25.8,28]]){const m=add(new THREE.PlaneGeometry(w,2.2),std({map:skid,transparent:true,depthWrite:false,roughness:.6}),-79,.05,z,false);m.rotation.x=-Math.PI/2}
  // pipe rack
  rod(V(-100,.8,-33.6),V(-66,.8,-33.6),.24,yellow);rod(V(-100,1.4,-33.6),V(-66,1.4,-33.6),.14,steel);rod(V(-100,1.4,-33.2),V(-66,1.4,-33.2),.1,red);
  for(let x=-100;x<=-66;x+=3.4)B(.18,1.5,.8,dark,x,.75,-33.4);
