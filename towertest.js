@@ -6,7 +6,7 @@ const css=document.createElement('style');css.textContent='body>*:not(#view):not
 const sw=document.createElement('button');sw.id='sw';const pick=document.createElement('button');pick.id='pick';document.body.append(sw,pick);
 let on=true;const set=v=>{on=v;swapTower(v);sw.textContent=v?'Showing: New':'Showing: Current'};sw.onclick=()=>set(!on);
 // name, target x, y, z, turn, tilt, distance
-const VIEWS=[['Tower',84,14,-30,-.45,.12,50],['Control room',84,23,-30,-.3,.04,17],['Fuel tanks',-83,3,-36,.35,.42,44],['Tank close up',-88,3,-35,.5,.22,19]];
+const VIEWS=[['Tower',84,21,-30,-.45,.12,72],['Control room',84,36,-30,-.3,.05,23],['Tower base',84,3,-30,-.3,.35,34],['Fuel depot',-83,3,-34,.3,.5,54],['Loading bay',-79,2.5,-31,.55,.2,22]];
 let v=0,cx,cy,cz,a,e,r;const go=i=>{v=i;[,cx,cy,cz,a,e,r]=VIEWS[i];pick.textContent='View: '+VIEWS[i][0]+'  (tap for next)'};pick.onclick=()=>go((v+1)%VIEWS.length);
 let pinch=0;const pts=new Map();
 const look=camera;camera=function(dt){look(dt);const d=r*Math.max(1,.75/C.aspect);C.position.set(cx+Math.sin(a)*Math.cos(e)*d,cy+Math.sin(e)*d,cz+Math.cos(a)*Math.cos(e)*d);C.lookAt(cx,cy,cz);if(C.fov!==45){C.fov=45;C.updateProjectionMatrix()}};
